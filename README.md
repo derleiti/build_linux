@@ -32,7 +32,9 @@ launcher accepts one explicit action:
 ```
 
 A build does not install its packages unless `--install` is supplied together
-with `--build`. Use `--gui` to open the GUI explicitly.
+with `--build`. Use `--gui` to open the GUI explicitly. Headless commands do
+not start the automatic bug reporter. Source verification can still contact
+kernel.org according to the selected verification mode.
 
 ## Build standalone Linux binary
 
