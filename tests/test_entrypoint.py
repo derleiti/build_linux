@@ -68,6 +68,7 @@ class EntrypointTests(unittest.TestCase):
         self.assertEqual(self.run_entry("--verify", "linux-6.12.1.tar.xz")[0], 10)
         self.verify.assert_called_once_with(Path("linux-6.12.1.tar.xz"), cli.VERIFY_FULL, ROOT)
         self.gui.assert_not_called()
+        self.reporter.assert_not_called()
 
     def test_install_flags_are_explicit_and_never_implicit(self):
         self.assertEqual(self.run_entry("--install-deps")[0], 9)
@@ -80,6 +81,7 @@ class EntrypointTests(unittest.TestCase):
                 self.assertEqual((archive, app_dir), (Path("linux-6.12.1.tar.xz"), ROOT))
                 self.assertIs(options.install_after_build, bool(extra))
         self.gui.assert_not_called()
+        self.reporter.assert_not_called()
 
     def test_unknown_ambiguous_or_unpaired_args_have_no_side_effects(self):
         for args in (
