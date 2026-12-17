@@ -2,7 +2,7 @@
 import sys
 from pathlib import Path
 
-from ailinux_kernel_builder.gui import run
+from ailinux_kernel_builder.cli import run_cli
 
 
 def application_directory() -> Path:
@@ -13,4 +13,4 @@ def application_directory() -> Path:
 
 
 if __name__ == "__main__":
-    raise SystemExit(run(application_directory()))
+    raise SystemExit(run_cli(application_directory(), sys.argv[1:]))
