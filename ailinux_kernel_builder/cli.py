@@ -332,12 +332,6 @@ def run_cli(app_dir: Path, argv: list[str] | None = None) -> int:
     if not (args.check_deps or args.install_deps or args.verify or args.build):
         parser.error("Bitte genau eine Aktion angeben (siehe --help).")
 
-    # Parsing --help or rejecting arguments must not start the bug reporter.
-    from . import __version__
-    from .bug_reporter import install as install_bug_reporter
-
-    install_bug_reporter(app="AILinux Kernel Builder", repo="build_linux", version=__version__, channel="cli")
-
     if args.check_deps:
         return check_dependencies()
 
