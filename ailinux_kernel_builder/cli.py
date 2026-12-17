@@ -252,29 +252,28 @@ def build_kernel_cli(archive_path: Path, options: BuildOptions, app_dir: Path) -
 
 
 def run_cli(app_dir: Path, argv: list[str] | None = None) -> int:
-    from . import __version__
-    from .bug_reporter import install as install_bug_reporter
-    install_bug_reporter(app="AILinux Kernel Builder", repo="build_linux", version=__version__, channel="cli")
+    argv = sys.argv[1:] if argv is None else argv
     parser = argparse.ArgumentParser(
         description="AILinux Kernel Builder - Verifizierter Bau von Linux-Kernels als Debian-Pakete."
     )
-    parser.add_argument(
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument(
         "--check-deps", "-c",
         action="store_true",
         help="Prüfe, ob alle benötigten Build- und Kernel-Abhängigkeiten installiert sind.",
     )
-    parser.add_argument(
+    action.add_argument(
         "--install-deps", "-i",
         action="store_true",
         help="Installiere fehlende Build- und Kernel-Abhängigkeiten über apt.",
     )
-    parser.add_argument(
+    action.add_argument(
         "--verify", "-v",
         type=Path,
         metavar="ARCHIV",
         help="Prüfe ein Kernel-Quellarchiv (SHA-256 und ggf. GPG-Signatur) ohne Build.",
     )
-    parser.add_argument(
+    action.add_argument(
         "--build", "-b",
         type=Path,
         metavar="ARCHIV",
@@ -317,13 +316,21 @@ def run_cli(app_dir: Path, argv: list[str] | None = None) -> int:
         action="store_true",
         help="Kernel und Header nach erfolgreichem Build installieren.",
     )
-    parser.add_argument(
+    action.add_argument(
         "--gui",
         action="store_true",
         help="Erzwinge das Starten der grafischen Benutzeroberfläche.",
     )
 
     args = parser.parse_args(argv)
+    if args.install and not args.build:
+        parser.error("--install setzt --build voraus")
+    if not argv or args.gui:
+        from .gui import run
+
+        return run(app_dir)
+    if not (args.check_deps or args.install_deps or args.verify or args.build):
+        parser.error("Bitte genau eine Aktion angeben (siehe --help).")
 
     if args.check_deps:
         return check_dependencies()
@@ -352,6 +359,3 @@ def run_cli(app_dir: Path, argv: list[str] | None = None) -> int:
         )
         return build_kernel_cli(args.build, options, app_dir)
 
-    # If no action arguments were provided or --gui was specified:
-    from .gui import run
-    return run(app_dir)

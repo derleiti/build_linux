@@ -21,6 +21,21 @@ python3 -m venv .venv
 ./build_ailinux_kernel.sh
 ```
 
+The launcher opens the GUI without arguments. For headless use, the same source
+launcher accepts one explicit action:
+
+```bash
+./build_ailinux_kernel.sh --help
+./build_ailinux_kernel.sh --check-deps
+./build_ailinux_kernel.sh --verify linux-X.Y.Z.tar.xz
+./build_ailinux_kernel.sh --build linux-X.Y.Z.tar.xz
+```
+
+A build does not install its packages unless `--install` is supplied together
+with `--build`. Use `--gui` to open the GUI explicitly. Headless commands do
+not start the automatic bug reporter. Source verification can still contact
+kernel.org according to the selected verification mode.
+
 ## Build standalone Linux binary
 
 ```bash
